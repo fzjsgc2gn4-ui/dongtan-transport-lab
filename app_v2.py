@@ -32,8 +32,6 @@ DEFAULT_PTS = pd.DataFrame(
     [
         ["H1", 1, "동탄2차고지", 37.1585, 127.1045],
         ["H1", 2, "장지지하차도", 37.1625, 127.1054],
-        ["H1", 3, "", 37.1644, 127.0924],
-        ["H1", 4, "", 37.1655, 127.1000],
         ["H1", 5, "", 37.1741, 127.1058],
         ["H1", 6, "", 37.1827, 127.1031],
         ["H1", 7, "", 37.1957, 127.0978],
@@ -47,7 +45,6 @@ DEFAULT_PTS = pd.DataFrame(
         ["H2", 1, "장지동농협", 37.1615, 127.1172],
         ["H2", 2, "", 37.1620, 127.1110],
         ["H2", 3, "장지지하차도", 37.1625, 127.1054],
-        ["H2", 4, "", 37.1655, 127.1000],
         ["H2", 5, "", 37.1668, 127.1166],
         ["H2", 6, "", 37.1813, 127.1191],
         ["H2", 7, "동탄호수자이", 37.1928, 127.1193],
@@ -233,9 +230,17 @@ def build_deck(pts, zone_times, zones):
         )
     layers.insert(0, pdk.Layer("ScatterplotLayer", data=recs, get_position="[lon, lat]", get_fill_color="color",
                                get_radius="radius", pickable=True))
-    view = pdk.ViewState(latitude=37.195, longitude=127.085, zoom=11.3)
+    view = pdk.ViewState(latitude=37.195, longitude=127.085, zoom=11.3, pitch=0, bearing=0)
     return pdk.Deck(layers=layers, initial_view_state=view, map_style="light",
                     tooltip={"html": "<b>{name}</b><br/>{info}"})
+
+
+def show_map(deck):
+    """두 지도의 크기·확대 정도를 같게 맞추기 위해 높이를 고정한다."""
+    try:
+        st.pydeck_chart(deck, height=460)
+    except TypeError:          # 구버전 Streamlit
+        st.pydeck_chart(deck)
 
 
 # ════════════════════════ 3. 사이드바 ════════════════════════
@@ -351,10 +356,10 @@ with tabs[0]:
     m1, m2 = st.columns(2)
     with m1:
         st.markdown("**현재 (A)**")
-        st.pydeck_chart(build_deck(pts, zbase, zones))
+        show_map(build_deck(pts, zbase, zones))
     with m2:
         st.markdown(f"**{pick}**")
-        st.pydeck_chart(build_deck(pts, zpick, zones))
+        show_map(build_deck(pts, zpick, zones))
     st.caption("원의 색: 초록 = 도보+대기 짧음, 빨강 = 김(10분∼40분 기준). 원의 크기: 인구. "
                "선: H1(파랑)·H2(초록). 좌표·인구는 예시값이므로 지역 데이터 표에서 수정하세요.")
 
